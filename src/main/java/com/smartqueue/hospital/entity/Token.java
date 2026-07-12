@@ -38,4 +38,13 @@ public class Token {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
+    public String getHospitalName() {
+        return department != null && department.getHospital() != null
+                ? department.getHospital().getName() : null;
+    }
+
+    public String getDepartmentName() {
+        return department != null ? department.getName() : null;
+    }
 }

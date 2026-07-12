@@ -11,7 +11,9 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    private final SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    private final SecretKey key = Keys.hmacShaKeyFor(
+            "this-is-a-fixed-secret-key-for-smart-queue-app-min-32-chars".getBytes()
+    );
     private final long EXPIRATION_MS = 24 * 60 * 60 * 1000; // 24 hours
 
     public String generateToken(String email, String role) {

@@ -10,7 +10,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class TokenController {
 
     private final TokenService tokenService;
@@ -38,5 +37,15 @@ public class TokenController {
     @GetMapping("/tokens/my")
     public List<Token> getMyTokens() {
         return tokenService.getMyTokens();
+    }
+
+    @GetMapping("/tokens/{tokenId}/position")
+    public int getQueuePosition(@PathVariable Long tokenId) {
+        return tokenService.getQueuePosition(tokenId);
+    }
+
+    @PutMapping("/tokens/{tokenId}/cancel")
+    public Token cancelToken(@PathVariable Long tokenId) {
+        return tokenService.cancelToken(tokenId);
     }
 }

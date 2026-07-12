@@ -60,7 +60,7 @@ public class TokenService {
                 .findByDepartmentAndStatusOrderByIsEmergencyDescCreatedAtAsc(department, TokenStatus.WAITING);
 
         if (waitingTokens.isEmpty()) {
-            throw new RuntimeException("No tokens waiting in this department");
+            throw new RuntimeException("No patients are currently waiting in this department.");
         }
 
         Token nextToken = waitingTokens.get(0);
@@ -102,5 +102,32 @@ public class TokenService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return tokenRepository.findByUserOrderByCreatedAtDesc(user);
+    }
+
+    public int getQueuePosition(Long tokenId) {
+        Token token = tokenRepository.findById(tokenId)
+                .orElseThrow(() -> new RuntimeException("Token not found with id: " + tokenId));
+
+        if (token.getStatus() != TokenStatus.WAITING) {
+            return 0;
+        }
+
+        List<Token> waitingTokens = tokenRepository
+                .findByDepartmentAndStatusOrderByIsEmergencyDescCreatedAtAsc(token.getDepartment(), TokenStatus.WAITING);
+
+        int index = waitingTokens.indexOf(token);
+        return index == -1 ? 0 : index + 1; // 1-based: "you are #N in line"
+    }
+
+    public Token cancelToken(Long tokenId) {
+        Token token = tokenRepository.findById(tokenId)
+                .orElseThrow(() -> new RuntimeException("Token not found with id: " + tokenId));
+
+        token.setStatus(TokenStatus.CANCELLED);
+        return tokenRepository.save(token);
+    }
+
+    public List<Token> getDepartmentQueue(Long departmentId) {
+        return tokenRepository.findByDepartmentId(departmentId);
     }
 }
